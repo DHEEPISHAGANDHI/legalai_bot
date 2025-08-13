@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGlobalLanguage } from '../contexts/GlobalLanguageContext';
+import { TranslationProvider } from '../hooks/useTranslation';
 import TranslatableText from '../components/TranslatableText';
 import styles from './PropertyRights.module.css';
 
 const PropertyRights = () => {
   const [activeSection, setActiveSection] = useState('overview');
+  const { currentLanguage } = useGlobalLanguage();
 
   const propertyRightsData = {
     title: 'Property Rights in India',
@@ -179,16 +182,17 @@ const PropertyRights = () => {
   ];
 
   return (
-    <div className={styles.propertyRights}>
-      {/* Header */}
-      <div className={styles.header}>
-        <div className="container">
-          <Link to="/" className={styles.backButton}>
-            <i className="fas fa-arrow-left"></i>
-            <TranslatableText text="Back to Home" />
-          </Link>
+    <TranslationProvider initialLanguage={currentLanguage}>
+      <div className={styles.propertyRights}>
+        {/* Header */}
+        <div className={styles.header}>
+          <div className="container">
+            <Link to="/" className={styles.backButton}>
+              <i className="fas fa-arrow-left"></i>
+              <TranslatableText text="Back to Home" />
+            </Link>
+          </div>
         </div>
-      </div>
 
       {/* Hero Section */}
       <div className={styles.hero} style={{ backgroundImage: `url(${propertyRightsData.heroImage})` }}>
@@ -344,7 +348,9 @@ const PropertyRights = () => {
           </div>
         </div>
       </div>
-    </div>
+
+      </div>
+    </TranslationProvider>
   );
 };
 

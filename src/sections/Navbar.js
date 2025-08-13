@@ -1,16 +1,17 @@
 import React from 'react';
 import { Link } from 'react-scroll';
 import { useTranslation } from '../hooks/useTranslation';
+import { useAuth } from '../contexts/AuthContext';
 import TranslatableText from '../components/TranslatableText';
 import styles from './Navbar.module.css';
 
-const Navbar = ({ onLanguageClick, currentLanguage, onOpenAssistant }) => {
+const Navbar = ({ onLanguageClick, currentLanguage, onOpenAssistant, onOpenAuth }) => {
   const { getSupportedLanguages } = useTranslation();
+  const { user, isAuthenticated, logout } = useAuth();
   
   const navItems = [
     { to: 'home', label: 'Home' },
-    { to: 'know-your-rights', label: 'Know Your Rights' },
-    { to: 'legal-aid', label: 'Legal Aid' },
+    { to: 'know-your-rights', label: 'KYR' },
     { to: 'contact', label: 'Contact Us' }
   ];
 
@@ -63,6 +64,35 @@ const Navbar = ({ onLanguageClick, currentLanguage, onOpenAssistant }) => {
             <i className="fas fa-chevron-down"></i>
           </button>
           
+          {isAuthenticated ? (
+            <div className={styles.userMenu}>
+              <div className={styles.userInfo}>
+                <span className={styles.userName}>
+                  <TranslatableText text="Hello," /> {user?.name}
+                </span>
+                <span className={styles.userRole}>({user?.role})</span>
+              </div>
+              <button className={styles.dashboardButton}>
+                <i className="fas fa-tachometer-alt"></i>
+                <TranslatableText text="Dashboard" />
+              </button>
+              <button className={styles.logoutButton} onClick={logout}>
+                <i className="fas fa-sign-out-alt"></i>
+                <TranslatableText text="Logout" />
+              </button>
+            </div>
+          ) : (
+            <div className={styles.authButtons}>
+              <button 
+                className={styles.authButton}
+                onClick={() => onOpenAuth('login')}
+              >
+                <i className="fas fa-user"></i>
+                <TranslatableText text="Login / Sign Up" />
+              </button>
+            </div>
+          )}
+          
           <Link
             to="get-help"
             spy={true}
@@ -71,7 +101,7 @@ const Navbar = ({ onLanguageClick, currentLanguage, onOpenAssistant }) => {
             duration={500}
             className={styles.getHelpButton}
           >
-            Get Help Now
+            <TranslatableText text="Get Help Now" />
           </Link>
         </div>
       </div>

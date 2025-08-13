@@ -5,10 +5,16 @@ import translationService from '../services/translationService';
 const TranslationContext = createContext();
 
 // Translation Provider Component
-export const TranslationProvider = ({ children }) => {
-  const [currentLanguage, setCurrentLanguage] = useState('en');
+export const TranslationProvider = ({ children, initialLanguage = 'en' }) => {
+  const [currentLanguage, setCurrentLanguage] = useState(initialLanguage);
   const [translations, setTranslations] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (initialLanguage !== currentLanguage) {
+      setCurrentLanguage(initialLanguage);
+    }
+  }, [initialLanguage]);
 
   const translate = async (text, targetLanguage = currentLanguage) => {
     if (targetLanguage === 'en') {

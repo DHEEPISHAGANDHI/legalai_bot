@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { TranslationProvider } from './hooks/useTranslation';
+import { GlobalLanguageProvider, useGlobalLanguage } from './contexts/GlobalLanguageContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { fetchContent } from './services/api';
 import Navbar from './sections/Navbar';
 import Hero from './sections/Hero';
@@ -11,14 +13,21 @@ import SuccessStories from './sections/SuccessStories';
 import Footer from './sections/Footer';
 import Chatbot from './components/Chatbot';
 import LanguageModal from './components/LanguageModal';
+import AuthModal from './components/auth/AuthModal';
+import GoogleTranslateAPI from './components/GoogleTranslateAPI';
 import PropertyRights from './pages/PropertyRights';
+import AdminDashboard from './pages/dashboards/AdminDashboard';
+import LawyerDashboard from './pages/dashboards/LawyerDashboard';
+import UserDashboard from './pages/dashboards/UserDashboard';
 
-function App() {
+function AppContent() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState('en');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const { currentLanguage, changeLanguage } = useGlobalLanguage();
 
   useEffect(() => {
     const loadContent = async () => {
@@ -45,10 +54,13 @@ function App() {
   }, [currentLanguage]);
 
   const handleLanguageSelect = (languageCode) => {
-    setCurrentLanguage(languageCode);
+    changeLanguage(languageCode);
+    setIsModalOpen(false);
   };
 
-  if (loading) {
+  const handleOpenAuth = () => {
+    setIsAuthModalOpen(true);
+  };  if (loading) {
     return (
       <div style={{ 
         display: 'flex', 
@@ -64,7 +76,7 @@ function App() {
   }
 
   return (
-    <TranslationProvider>
+    <TranslationProvider initialLanguage={currentLanguage}>
       <Router>
         <div className="App">
           <Routes>
@@ -74,6 +86,7 @@ function App() {
                   onLanguageClick={() => setIsModalOpen(true)}
                   currentLanguage={currentLanguage}
                   onOpenAssistant={() => setAssistantOpen(true)}
+                  onOpenAuth={handleOpenAuth}
                 />
                 
                 <Hero />
@@ -99,13 +112,34 @@ function App() {
                   onClose={() => setIsModalOpen(false)}
                   onLanguageSelect={handleLanguageSelect}
                 />
+                
+                <AuthModal 
+                  isOpen={isAuthModalOpen}
+                  onClose={() => setIsAuthModalOpen(false)}
+                />
               </>
             } />
             <Route path="/property-rights" element={<PropertyRights />} />
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/lawyer-dashboard" element={<LawyerDashboard />} />
+            <Route path="/user-dashboard" element={<UserDashboard />} />
           </Routes>
+          
+          {/* Global components that appear on all pages */}
+          <GoogleTranslateAPI />
         </div>
       </Router>
     </TranslationProvider>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <GlobalLanguageProvider>
+        <AppContent />
+      </GlobalLanguageProvider>
+    </AuthProvider>
   );
 }
 
